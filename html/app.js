@@ -6,43 +6,38 @@ window.addEventListener("message", (event) => {
     case "close":
       Close();
       break;
-    case "setup":
-      Setup(event.data);
-      break;
   }
 });
 
 const Open = (data) => {
+  Setup(data);
   $(".scoreboard-block").fadeIn(150);
-  $("#total-players").html("<p>" + data.players + " of " + data.maxPlayers + "</p>");
-
-  $.each(data.requiredCops, (i, category) => {
-    var beam = $(".scoreboard-info").find('[data-type="' + i + '"]');
-    var status = $(beam).find(".info-beam-status");
-
-    // For anyone wondering, this does work, you can leave the brackets out if you have just one line of code to execute
-    if (category.busy)
-      $(status).html('<i class="fas fa-clock"></i>');
-    else if (data.currentCops >= category.minimumPolice)
-      $(status).html('<i class="fas fa-check"></i>');
-    else
-      $(status).html('<i class="fas fa-times"></i>');
-  });
 };
 
 const Close = () => {
   $(".scoreboard-block").fadeOut(150);
 };
 
+const GetStatusIcon = (activity, services) => {
+  if (activity.busy) return "fa-clock";
+
+  const requiredServices = { leo: activity.minimumPolice || 0, ...activity.requiredServices };
+  const isAvailable = Object.entries(requiredServices).every(
+    ([service, amount]) => (services[service] || 0) >= amount
+  );
+  return isAvailable ? "fa-check" : "fa-times";
+};
+
 const Setup = (data) => {
+  const activities = Object.values(data.activities).sort((a, b) => String(a.label).localeCompare(b.label));
   let scoreboardHtml = "";
-  $.each(data.items, (index, value) => {
+  activities.forEach((activity) => {
     scoreboardHtml += `
-      <div class="scoreboard-info-beam" data-type=${index}>
+      <div class="scoreboard-info-beam">
         <div class="info-beam-title">
-            <p>${value}</p>
+            <p>${activity.label}</p>
         </div>
-        <div class="info-beam-status"></div>
+        <div class="info-beam-status"><i class="fas ${GetStatusIcon(activity, data.services)}"></i></div>
       </div>
     `;
   });
@@ -51,7 +46,9 @@ const Setup = (data) => {
       <div class="info-beam-title-players">
         <p>Total Players</p>
       </div>
-      <div class="info-beam-status" id="total-players" style="color: #ededed"></div>
+      <div class="info-beam-status" id="total-players" style="color: #ededed">
+        <p>${data.players} of ${data.maxPlayers}</p>
+      </div>
     </div>
   `;
   $(".scoreboard-info").html(scoreboardHtml);

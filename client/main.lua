@@ -47,7 +47,7 @@ local function openScoreboard()
     isScoreboardOpen = true
     openRequest += 1
     local request = openRequest
-    local players, cops, admins = lib.callback.await('qbx_scoreboard:server:getScoreboardData')
+    local players, _, admins, services = lib.callback.await('qbx_scoreboard:server:getScoreboardData')
     if not isScoreboardOpen or request ~= openRequest then return end
 
     if not players then
@@ -61,8 +61,8 @@ local function openScoreboard()
         action = 'open',
         players = players,
         maxPlayers = config.maxPlayers,
-        requiredCops = GlobalState.illegalActions,
-        currentCops = cops
+        activities = GlobalState.illegalActions,
+        services = services
     })
 
     drawPlayerNumbers()
@@ -98,17 +98,3 @@ else
         onReleased = closeScoreboard
     })
 end
-
--- Threads
-
-CreateThread(function()
-    Wait(1000)
-    local actions = {}
-    for k, v in pairs(GlobalState.illegalActions) do
-        actions[k] = v.label
-    end
-    SendNUIMessage({
-        action = 'setup',
-        items = actions
-    })
-end)
