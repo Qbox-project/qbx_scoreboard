@@ -1,5 +1,6 @@
 local config = require 'config.client'
 local isScoreboardOpen, onDutyAdmins
+local openRequest = 0
 
 local function shouldShowPlayerId(targetServerId)
     if config.idVisibility == 'all' then return true end
@@ -44,8 +45,15 @@ end
 
 local function openScoreboard()
     isScoreboardOpen = true
+    openRequest += 1
+    local request = openRequest
     local players, cops, admins = lib.callback.await('qbx_scoreboard:server:getScoreboardData')
-    if not isScoreboardOpen then return end
+    if not isScoreboardOpen or request ~= openRequest then return end
+
+    if not players then
+        isScoreboardOpen = false
+        return
+    end
 
     onDutyAdmins = admins
 
