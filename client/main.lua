@@ -43,7 +43,10 @@ end
 -- Command
 
 local function openScoreboard()
+    isScoreboardOpen = true
     local players, cops, admins = lib.callback.await('qbx_scoreboard:server:getScoreboardData')
+    if not isScoreboardOpen then return end
+
     onDutyAdmins = admins
 
     SendNUIMessage({
@@ -54,7 +57,6 @@ local function openScoreboard()
         currentCops = cops
     })
 
-    isScoreboardOpen = true
     drawPlayerNumbers()
 end
 
