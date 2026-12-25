@@ -76,6 +76,18 @@ local function closeScoreboard()
     isScoreboardOpen = false
 end
 
+-- ox_lib ignores a key release while the pause menu is active
+local function closeOnPause()
+    CreateThread(function()
+        repeat
+            Wait(0)
+            if IsPauseMenuActive() then
+                closeScoreboard()
+            end
+        until not isScoreboardOpen
+    end)
+end
+
 if config.toggle then
     lib.addKeybind({
         name = 'scoreboard',
@@ -94,7 +106,10 @@ else
         name = 'scoreboard',
         description = 'Open Scoreboard',
         defaultKey = config.openKey,
-        onPressed = openScoreboard,
+        onPressed = function()
+            closeOnPause()
+            openScoreboard()
+        end,
         onReleased = closeScoreboard
     })
 end
